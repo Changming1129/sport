@@ -718,7 +718,7 @@
                   <th class="p-3.5">真實學號</th>
                   <th class="p-3.5">姓名</th>
                   <th class="p-3.5">性別</th>
-                  <th class="p-3.5 text-right">屬性切換</th>
+                  <th class="p-3.5 text-right">操作／屬性切換</th>
                 </tr>
               </thead>
               <tbody id="adminStudentsTableBody" class="divide-y divide-slate-100">
@@ -726,6 +726,23 @@
               </tbody>
             </table>
           </div>
+        </div>
+      </div>
+
+      <!-- 全校名冊：單筆學生編輯視窗 -->
+      <div id="studentEditorModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[90] hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-6 w-full max-w-xl shadow-2xl space-y-4">
+          <div class="flex items-center justify-between border-b pb-3"><h3 class="text-lg font-black text-slate-900">編輯全校學生資料</h3><button onclick="closeStudentEditor()" class="text-slate-400 text-xl">✕</button></div>
+          <input type="hidden" id="studentEditOriginalId">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <label class="text-sm font-bold">年級／班級（例如 705）<input id="studentEditClassId" maxlength="3" class="mt-1 w-full border rounded-xl p-2.5" placeholder="705"></label>
+            <label class="text-sm font-bold">座號<input id="studentEditSeat" maxlength="3" class="mt-1 w-full border rounded-xl p-2.5" placeholder="01"></label>
+            <label class="text-sm font-bold">學號<input id="studentEditNo" class="mt-1 w-full border rounded-xl p-2.5"></label>
+            <label class="text-sm font-bold">姓名<input id="studentEditName" class="mt-1 w-full border rounded-xl p-2.5"></label>
+            <label class="text-sm font-bold">性別<select id="studentEditGender" class="mt-1 w-full border rounded-xl p-2.5"><option value="男">男</option><option value="女">女</option><option value="不限">不限</option></select></label>
+          </div>
+          <p class="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-xl p-3">修改班級時會一併更新該生的參賽名單與成績紀錄班級。刪除名冊資料時，既有報名與成績歷史會保留，不會一併刪除。</p>
+          <div class="flex justify-end gap-2 border-t pt-3"><button onclick="closeStudentEditor()" class="px-4 py-2 bg-slate-100 rounded-xl font-bold">取消</button><button onclick="saveStudentEditor()" class="px-5 py-2 bg-indigo-700 hover:bg-indigo-800 text-white rounded-xl font-bold">儲存學生資料</button></div>
         </div>
       </div>
 
@@ -752,7 +769,7 @@
               <button onclick="openRegistrationEditModal()" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-black shadow flex items-center">
                 <i class="fa-solid fa-user-plus mr-2"></i>新增參賽人員
               </button>
-              <button onclick="openRelayClassAllocationModal('registration')" class="px-5 py-2.5 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-sm font-bold shadow flex items-center">接力班級批次分組／道次／顏色</button>
+              <button onclick="openRelayClassAllocationModal('registration')" class="px-5 py-2.5 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-sm font-bold shadow flex items-center">接力班級批次分組／道次／顏色</button><button onclick="openCustomRelayTeamModal()" class="px-5 py-2.5 bg-fuchsia-700 hover:bg-fuchsia-800 text-white rounded-xl text-sm font-bold shadow flex items-center">體育班自訂接力隊伍</button>
               <button onclick="openGroupAllocationModal()" class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-bold shadow flex items-center">
                 <i class="fa-solid fa-arrows-split-up-and-left mr-2"></i>分組與道次序位抽籤編排
               </button>
@@ -1840,6 +1857,29 @@
       <div class="flex flex-wrap items-center gap-2"><button onclick="autoAssignRelayClassHeats()" class="px-3 py-2 bg-slate-100 rounded-lg text-sm font-bold">依班級順序自動每六班分一組</button><span class="text-xs text-slate-500">可再逐班修改組別、道次及顏色；同組道次不可重複。</span></div>
       <div id="relayClassAllocationRows" class="space-y-2"></div>
       <div class="flex justify-end gap-2 border-t pt-3"><button onclick="closeRelayClassAllocationModal()" class="px-4 py-2 bg-slate-100 rounded-xl font-bold">取消</button><button onclick="applyRelayClassAllocation()" class="px-5 py-2 bg-emerald-700 text-white rounded-xl font-bold">套用所有班級</button></div>
+    </div>
+  </div>
+
+  <!-- 體育班跨年級自訂接力隊伍 -->
+  <div id="customRelayTeamModal" class="fixed inset-0 bg-slate-900/70 z-[95] hidden items-center justify-center p-3">
+    <div class="bg-white rounded-2xl p-5 w-full max-w-5xl max-h-[94vh] overflow-y-auto space-y-4">
+      <div class="flex justify-between items-center border-b pb-3"><div><h3 class="text-lg font-black">體育班自訂接力隊伍</h3><p class="text-xs text-slate-500 mt-1">可跨七、八、九年級選取已報名選手，建立大隊接力混合隊或 400 公尺 A／B 隊。</p></div><button onclick="closeCustomRelayTeamModal()" class="text-xl text-slate-400">✕</button></div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <label class="text-sm font-bold">接力賽事<select id="customRelayEvent" onchange="renderCustomRelayTeamModal()" class="mt-1 w-full border rounded-lg p-2"></select></label>
+        <label class="text-sm font-bold">階段<select id="customRelayStage" onchange="renderCustomRelayTeamModal()" class="mt-1 w-full border rounded-lg p-2"><option value="prelim">初賽／預賽</option><option value="final">決賽／總決賽</option></select></label>
+        <label class="text-sm font-bold">隊伍名稱<input id="customRelayName" class="mt-1 w-full border rounded-lg p-2" placeholder="例如：體育班400公尺A隊"></label>
+      </div>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-2">
+        <label class="text-xs font-bold">組別<input id="customRelayGroup" type="number" min="1" value="1" class="mt-1 w-full border rounded-lg p-2"></label>
+        <label class="text-xs font-bold">道次<input id="customRelayLane" type="number" min="1" max="12" value="1" class="mt-1 w-full border rounded-lg p-2"></label>
+        <label class="text-xs font-bold">道次顏色<input id="customRelayColor" type="color" value="#ef4444" class="mt-1 w-full h-10 border rounded-lg p-1"></label>
+        <label class="text-xs font-bold">顏色名稱<input id="customRelayColorName" value="紅" class="mt-1 w-full border rounded-lg p-2"></label>
+      </div>
+      <div class="flex flex-wrap gap-2 items-center"><select id="customRelayGradeFilter" onchange="renderCustomRelayAthletes()" class="border rounded-lg p-2 text-sm"><option value="all">全部年級</option><option value="7">七年級</option><option value="8">八年級</option><option value="9">九年級</option></select><input id="customRelaySearch" oninput="renderCustomRelayAthletes()" placeholder="搜尋班級或姓名" class="border rounded-lg p-2 text-sm flex-1 min-w-[180px]"><button onclick="selectAllCustomRelayAthletes(true)" class="px-3 py-2 bg-slate-100 rounded-lg text-xs font-bold">全選目前名單</button><button onclick="selectAllCustomRelayAthletes(false)" class="px-3 py-2 bg-slate-100 rounded-lg text-xs font-bold">清除勾選</button></div>
+      <div id="customRelayAthleteList" class="border rounded-xl p-2 max-h-64 overflow-y-auto grid grid-cols-1 md:grid-cols-2 gap-1"></div>
+      <div class="flex justify-end"><button onclick="saveCustomRelayTeam()" class="px-5 py-2.5 bg-fuchsia-700 text-white rounded-xl font-black">建立／更新隊伍並套用選手</button></div>
+      <div class="border-t pt-3"><h4 class="font-black mb-2">目前已建立的自訂隊伍</h4><div id="customRelayTeamList" class="space-y-2"></div></div>
+      <p class="text-xs text-amber-700 bg-amber-50 rounded-lg p-3">注意：自訂隊伍會將所選選手標記為該隊成員；同一賽事、同一階段的選手不可同時屬於兩隊。一般班級未被編入自訂隊伍者，仍維持原班級接力編組。</p>
     </div>
   </div>
 
@@ -3046,6 +3086,66 @@
       });
     }
 
+    function openStudentEditor(studentId) {
+      const student = studentsList.find(x => String(x.id || x.studentNo || '') === String(studentId));
+      if (!student) { showToast('找不到這筆學生資料，請重新整理名冊。', 'error'); return; }
+      document.getElementById('studentEditOriginalId').value = String(student.id || student.studentNo || '');
+      document.getElementById('studentEditClassId').value = String(student.classId || '');
+      document.getElementById('studentEditSeat').value = String(student.seat || '');
+      document.getElementById('studentEditNo').value = String(student.studentNo || '');
+      document.getElementById('studentEditName').value = String(student.name || '');
+      document.getElementById('studentEditGender').value = String(student.gender || '不限');
+      const modal = document.getElementById('studentEditorModal'); modal.classList.remove('hidden'); modal.classList.add('flex');
+    }
+
+    function closeStudentEditor() {
+      const modal = document.getElementById('studentEditorModal'); modal.classList.add('hidden'); modal.classList.remove('flex');
+    }
+
+    async function saveStudentEditor() {
+      const originalId = document.getElementById('studentEditOriginalId').value;
+      const student = studentsList.find(x => String(x.id || x.studentNo || '') === originalId);
+      if (!student) { showToast('學生資料已不存在，請重新整理。', 'error'); closeStudentEditor(); return; }
+      const classId = document.getElementById('studentEditClassId').value.trim();
+      const seatRaw = document.getElementById('studentEditSeat').value.trim();
+      const studentNo = document.getElementById('studentEditNo').value.trim();
+      const name = document.getElementById('studentEditName').value.trim();
+      const gender = document.getElementById('studentEditGender').value;
+      if (!/^\d{3}$/.test(classId) || !/^[789]$/.test(classId.charAt(0))) { showToast('班級請輸入三碼，例如 705、801 或 905。', 'error'); return; }
+      if (!seatRaw || !/^\d{1,3}$/.test(seatRaw)) { showToast('請輸入有效座號。', 'error'); return; }
+      if (!studentNo || !name) { showToast('學號與姓名不可空白。', 'error'); return; }
+      if (studentsList.some(x => x !== student && String(x.studentNo || '') === studentNo)) { showToast('此學號已存在，請確認是否重複。', 'error'); return; }
+      const oldClass = String(student.classId || '');
+      const oldName = String(student.name || '');
+      student.classId = classId; student.grade = classId.charAt(0); student.seat = seatRaw.padStart(2, '0');
+      student.studentNo = studentNo; student.name = name; student.gender = gender;
+      if (!classAccounts[classId]) classAccounts[classId] = '123456';
+      // 讓既有報名及成績資料跟著學生基本資料更新，避免名冊與比賽資料不一致。
+      const sid = String(student.id || originalId);
+      (athleteRegistrations || []).forEach(r => { if (String(r.studentId) === sid) { r.classId = classId; r.grade = classId.charAt(0); r.name = name; } });
+      (eventResults || []).forEach(r => { if (String(r.studentId) === sid) { r.classId = classId; r.name = name; } });
+      closeStudentEditor(); syncQuickClassSelect(); onStudentGradeFilterChange(); renderAdminStudents(); renderAdminAccounts();
+      saveLocalEventSnapshot();
+      const cloudSaved = await saveCloudStudentData(true);
+      const eventSaved = await syncFullStateToCloud(false);
+      if (cloudSaved && eventSaved) showToast(`已更新 ${name} 的學生資料並同步雲端。`, 'success');
+      else showToast('學生資料已在本機更新；部分雲端同步未成功，請確認網路後重新儲存。', 'error');
+    }
+
+    function deleteSingleStudent(studentId) {
+      const student = studentsList.find(x => String(x.id || x.studentNo || '') === String(studentId));
+      if (!student) { showToast('找不到這筆學生資料。', 'error'); return; }
+      const relatedCount = (athleteRegistrations || []).filter(r => String(r.studentId) === String(student.id || student.studentNo || '')).length;
+      showConfirmModal('確認刪除學生資料', `確定從全校名冊刪除「${student.classId}班 ${student.seat}號 ${student.name}」嗎？\n此操作只刪除名冊資料；${relatedCount} 筆既有報名與成績歷史會保留。`, async () => {
+        const previous = studentsList.slice();
+        studentsList = studentsList.filter(x => String(x.id || x.studentNo || '') !== String(studentId));
+        saveStudentCloudCache(); syncQuickClassSelect(); onStudentGradeFilterChange(); renderAdminStudents(); renderAdminAccounts();
+        const saved = await saveCloudStudentData(true);
+        if (saved) showToast(`已從全校名冊刪除 ${student.name}；既有比賽紀錄保留。`, 'success');
+        else { studentsList = previous; saveStudentCloudCache(); syncQuickClassSelect(); renderAdminStudents(); showToast('雲端刪除同步失敗，已還原名冊畫面。請確認連線後重試。', 'error'); }
+      });
+    }
+
     function renderAdminStudents() {
       const tbody = document.getElementById('adminStudentsTableBody');
       if (!tbody) return;
@@ -3075,10 +3175,10 @@
             <td class="p-3.5 font-mono font-bold text-slate-800">${s.studentNo}</td>
             <td class="p-3.5 font-black text-slate-900">${s.name}</td>
             <td class="p-3.5">${s.gender}</td>
-            <td class="p-3.5 text-right">
-              <button onclick="toggleSingleClassType('${s.classId}')" class="px-3 py-1.5 rounded-xl text-xs font-bold border border-slate-200 hover:bg-slate-100">
-                設為${isSports ? '普通班' : '體育班'}
-              </button>
+            <td class="p-3.5 text-right whitespace-nowrap">
+              <button onclick="openStudentEditor(decodeURIComponent('${encodeURIComponent(String(s.id || s.studentNo || ''))}'))" class="px-2.5 py-1.5 rounded-lg text-xs font-bold border border-indigo-200 text-indigo-700 hover:bg-indigo-50 mr-1">編輯</button>
+              <button onclick="deleteSingleStudent(decodeURIComponent('${encodeURIComponent(String(s.id || s.studentNo || ''))}'))" class="px-2.5 py-1.5 rounded-lg text-xs font-bold border border-rose-200 text-rose-700 hover:bg-rose-50 mr-1">刪除</button>
+              <button onclick="toggleSingleClassType('${s.classId}')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold border border-slate-200 hover:bg-slate-100">設為${isSports ? '普通班' : '體育班'}</button>
             </td>
           </tr>
         `;
@@ -3832,6 +3932,42 @@
       renderScoreEntryTable();
     }
 
+    // 接力賽成績以「隊伍」為一筆，不以個別隊員／候補人數計算名次。
+    function getScoreCandidates(eventId, targetEvent, stage) {
+      const regs = (athleteRegistrations || []).filter(r => String(r.eventId) === String(eventId));
+      if (!targetEvent || targetEvent.category !== '接力賽') return regs;
+      const buckets = new Map();
+      regs.forEach(r => {
+        const custom = !!(r.relayTeamId && String(r.relayTeamStage || '') === String(stage));
+        const key = custom ? `team:${r.relayTeamId}` : `class:${String(r.classId || '')}`;
+        if (!buckets.has(key)) buckets.set(key, []);
+        buckets.get(key).push(r);
+      });
+      return [...buckets.entries()].map(([key, members]) => {
+        const first = members[0] || {};
+        const custom = key.startsWith('team:');
+        const teamName = custom ? (first.relayTeamName || '自訂接力隊') : `${first.classId || ''}班接力隊`;
+        const memberNames = members.slice().sort((a,b) => Number(a.relayLeg || a.leg || 999) - Number(b.relayLeg || b.leg || 999)).map(m => `${m.name || ''}${m.isReserve || m.relayReserve ? '（候補）' : ''}`).filter(Boolean);
+        return {
+          ...first,
+          studentId: `RELAY_${encodeURIComponent(key)}`,
+          relayScoreKey: key,
+          relayTeamId: custom ? first.relayTeamId : '',
+          relayTeamName: teamName,
+          relayMembers: members.map(m => ({studentId:m.studentId,classId:m.classId,name:m.name,leg:m.relayLeg || m.leg || '',reserve:!!(m.isReserve || m.relayReserve)})),
+          relayMemberNames: memberNames.join('、'),
+          classId: custom ? (first.classId || '體育班') : first.classId,
+          name: teamName,
+          group: Number(first.relayTeamGroup || first.group || 1),
+          lane: Number(first.relayTeamLane || first.lane || 1),
+          laneColor: first.relayTeamColor || first.laneColor,
+          laneColorName: first.relayTeamColorName || first.laneColorName,
+          isRelayTeam: true,
+          isSportsTeam: members.some(m => isSportsClassById(m.classId))
+        };
+      });
+    }
+
     function renderScoreEntryTable() {
       const tbody = document.getElementById('adminScoreTableBody');
       if (!tbody) return;
@@ -3843,7 +3979,7 @@
         return;
       }
 
-      let candidates = athleteRegistrations.filter(r => r.eventId === eventId);
+      let candidates = getScoreCandidates(eventId, targetEvent, stage);
       if (candidates.length === 0) {
         tbody.innerHTML = '<tr><td colspan="8" class="text-center py-8 text-slate-400">此賽事項目目前尚無選手</td></tr>';
         return;
@@ -3884,7 +4020,7 @@
         const awardQuota = getEventAwardQuota(targetEvent);
         const isAwardWinner = existing && existing.rank > 0 && existing.rank <= awardQuota;
         const curRank = existing ? existing.rankLabel : '－';
-        const isSports = isSportsClassById(cand.classId);
+        const isSports = cand.isRelayTeam ? !!cand.isSportsTeam : isSportsClassById(cand.classId);
         const finalLane = Number(existing?.finalLane || existing?.lane || cand.lane || 1);
         const finalColor = String(existing?.finalColor || getEventLaneColor(targetEvent, finalLane));
         const finalColorName = String(existing?.finalColorName || getEventLaneColorName(targetEvent, finalLane));
@@ -3896,8 +4032,8 @@
           <tr class="hover:bg-slate-50 transition">
             <td class="p-3.5 font-mono font-bold">第 ${cand.group || 1} 組</td>
             <td class="p-3.5 font-mono font-black text-blue-900 whitespace-nowrap">${eventUsesLanes(targetEvent) ? `<span class="inline-block w-3 h-3 rounded-full mr-1.5 align-middle border border-slate-400" style="background:${laneColor}"></span>` : ''}${laneText}${laneEditor}</td>
-            <td class="p-3.5 font-bold">${cand.classId} 班</td>
-            <td class="p-3.5 font-black text-slate-900">${cand.name}</td>
+            <td class="p-3.5 font-bold">${cand.isRelayTeam ? (cand.relayTeamName || cand.name) : `${cand.classId} 班`}</td>
+            <td class="p-3.5 font-black text-slate-900">${cand.name}${cand.isRelayTeam && cand.relayMemberNames ? `<div class="mt-1 text-[10px] leading-4 font-normal text-slate-500">隊員：${escapeHtmlForPrint(cand.relayMemberNames)}</div>` : ''}</td>
             <td class="p-3.5">
               <span class="px-2.5 py-1 rounded text-xs font-bold ${isSports ? 'bg-purple-100 text-purple-800' : 'bg-slate-100 text-slate-600'}">
                 ${isSports ? '體育班' : '普通班'}
@@ -3922,16 +4058,17 @@
       if (!targetEvent || !['finalLane','finalColor','finalColorName'].includes(field)) return;
       let row = eventResults.find(r => String(r.id) === String(resultId) && String(r.eventId) === eventId && r.stage === 'final') || eventResults.find(r => String(r.eventId) === eventId && r.stage === 'final' && String(r.studentId) === String(studentId));
       if (!row) {
-        const cand = athleteRegistrations.find(r => String(r.eventId) === eventId && String(r.studentId) === String(studentId));
+        const target = eventsList.find(e => String(e.id) === eventId);
+        const cand = target && target.category === '接力賽' ? getScoreCandidates(eventId, target, 'final').find(r => String(r.studentId) === String(studentId)) : athleteRegistrations.find(r => String(r.eventId) === eventId && String(r.studentId) === String(studentId));
         if (!cand) return;
-        row = { id: 'FINAL_' + Math.random().toString(36).slice(2,11), eventId, stage:'final', classId:cand.classId, studentId:cand.studentId, name:cand.name, isSportsClass:isSportsClassById(cand.classId), group:cand.group||1, lane:cand.lane||1, finalLane:cand.lane||1, score:'', numericScore:0, rank:0, rankLabel:'決賽候賽', note:'初賽晉級', printed:false, serialNo:'' };
+        row = { id: 'FINAL_' + Math.random().toString(36).slice(2,11), eventId, stage:'final', classId:cand.classId, studentId:cand.studentId, name:cand.name, ...(cand.isRelayTeam ? {isRelayTeam:true,relayTeamId:cand.relayTeamId||'',relayTeamName:cand.relayTeamName||cand.name,relayScoreKey:cand.relayScoreKey,relayMembers:cand.relayMembers||[]} : {}), isSportsClass:cand.isRelayTeam?!!cand.isSportsTeam:isSportsClassById(cand.classId), group:cand.group||1, lane:cand.lane||1, finalLane:cand.lane||1, score:'', numericScore:0, rank:0, rankLabel:'決賽候賽', note:'初賽晉級', printed:false, serialNo:'' };
         eventResults.push(row);
       }
       row[field] = field === 'finalLane' ? Math.max(1, Math.min(12, Math.floor(Number(value) || 1))) : String(value || '').trim();
       if (field === 'finalLane' && !row.finalColor) row.finalColor = getEventLaneColor(targetEvent, row.finalLane);
       if (field === 'finalLane' && !row.finalColorName) row.finalColorName = getEventLaneColorName(targetEvent, row.finalLane);
       // 接力複賽以班級為一隊：將複賽道次與服裝色同步至同班所有選手的複賽紀錄。
-      if (targetEvent.category === '接力賽') {
+      if (targetEvent.category === '接力賽' && !row.isRelayTeam) {
         const classId = String(row.classId);
         const teammates = athleteRegistrations.filter(r => String(r.eventId)===eventId && String(r.classId)===classId);
         teammates.forEach(cand => {
@@ -3966,7 +4103,7 @@
       const targetEvent = eventsList.find(x => x.id === eventId);
       if (!targetEvent) return;
 
-      const candidates = athleteRegistrations.filter(r => r.eventId === eventId);
+      const candidates = getScoreCandidates(eventId, targetEvent, stage);
       const parsedScores = [];
 
       candidates.forEach(cand => {
@@ -3978,7 +4115,7 @@
             cand,
             scoreStr: valStr,
             numericScore: num,
-            isSports: isSportsClassById(cand.classId)
+            isSports: cand.isRelayTeam ? !!cand.isSportsTeam : isSportsClassById(cand.classId)
           });
         }
       });
@@ -4004,7 +4141,7 @@
       const firstPlaceIsSports = parsedScores.length > 0 && parsedScores[0].isSports;
       const secondPlaceIsRegular = parsedScores.length > 1 && !parsedScores[1].isSports;
       const triggerCoFirst = isCoFirstRuleEnabled && firstPlaceIsSports && secondPlaceIsRegular;
-      const regularItems = specialEightWinners ? parsedScores.filter(x => !x.isSports) : [];
+      const regularItems = (specialEightWinners || triggerCoFirst) ? parsedScores.filter(x => !x.isSports) : [];
       const regularRankByStudent = {};
       if (specialEightWinners) {
         regularItems.forEach((item, idx) => {
@@ -4023,13 +4160,22 @@
           if (item.isSports) {
             const sportsIndex = parsedScores.slice(0, index + 1).filter(x => x.isSports).length;
             rank = sportsIndex;
-            rankLabel = `第 ${rank} 名`;
+            rankLabel = `第${rank}名`;
             note = '體育班前二名保留名額';
           } else {
             rank = regularRankByStudent[item.cand.studentId];
             const sameRankCount = regularItems.filter(x => regularRankByStudent[x.cand.studentId] === rank).length;
-            rankLabel = `第 ${rank} 名${sameRankCount > 1 ? ' (並列)' : ''}`;
+            rankLabel = `第${rank}名${sameRankCount > 1 ? ' (並列)' : ''}`;
             note = '體育班占前二名，普通班獨立排名';
+          }
+        } else if (triggerCoFirst) {
+          if (item.isSports) {
+            rank = 1; rankLabel = '第1名'; note = '體育班最優';
+          } else {
+            rank = regularRankByStudent[item.cand.studentId];
+            const sameRankCount = regularItems.filter(x => regularRankByStudent[x.cand.studentId] === rank).length;
+            rankLabel = `第${rank}名${rank === 1 ? ' (並列)' : (sameRankCount > 1 ? ' (並列)' : '')}`;
+            note = rank === 1 ? '普通班最優並列第一' : '普通班依序排名';
           }
         } else if (index === 0) {
           rank = 1; rankLabel = '第1名';
@@ -4050,6 +4196,7 @@
           ...previousStageRow,
           id: previousStageRow.id || ('RES_' + Math.random().toString(36).substr(2, 9)), eventId, stage,
           classId: item.cand.classId, studentId: item.cand.studentId, name: item.cand.name,
+          ...(item.cand.isRelayTeam ? { isRelayTeam:true, relayTeamId:item.cand.relayTeamId || '', relayTeamName:item.cand.relayTeamName || item.cand.name, relayScoreKey:item.cand.relayScoreKey, relayMembers:item.cand.relayMembers || [] } : {}),
           isSportsClass: item.isSports, group: item.cand.group || 1, lane: item.cand.lane || 1,
           finalLane: stage === 'final' ? (Number(previousStageRow.finalLane || previousStageRow.lane || item.cand.lane) || 1) : previousStageRow.finalLane,
           finalColor: previousStageRow.finalColor || (stage === 'final' ? getEventLaneColor(targetEvent, previousStageRow.finalLane || previousStageRow.lane || item.cand.lane || 1) : undefined),
@@ -4895,7 +5042,12 @@
       }).sort((a,b) => {
         const ea = eventsList.find(e => e.id === a.eventId);
         const eb = eventsList.find(e => e.id === b.eventId);
-        return (ea?.name || '').localeCompare(eb?.name || '', 'zh-Hant') || a.rank - b.rank;
+        const eventOrder = (ea?.name || '').localeCompare(eb?.name || '', 'zh-Hant');
+        if (eventOrder) return eventOrder;
+        if (Number(a.rank) !== Number(b.rank)) return Number(a.rank) - Number(b.rank);
+        const aSportsFirst = a.isSportsClass && (a.note === '體育班最優' || a.note === '體育班前二名保留名額');
+        const bSportsFirst = b.isSportsClass && (b.note === '體育班最優' || b.note === '體育班前二名保留名額');
+        return Number(bSportsFirst) - Number(aSportsFirst) || String(a.classId || '').localeCompare(String(b.classId || ''), 'zh-Hant', {numeric:true});
       });
 
       if (rankedResults.length === 0) {
@@ -5513,6 +5665,47 @@
     window.renderRelayClassAllocationRows=renderRelayClassAllocationRows;
     window.applyRelayClassAllocation=applyRelayClassAllocation;
 
+    // 跨年級自訂接力隊伍：隊伍資料存本機，並將隊伍欄位寫回報名／成績資料以供既有同步流程保存。
+    const CUSTOM_RELAY_TEAMS_KEY = 'jialin_custom_relay_teams_v1';
+    let customRelayTeams = (() => { try { const saved=JSON.parse(localStorage.getItem(CUSTOM_RELAY_TEAMS_KEY) || 'null'); if(Array.isArray(saved)) return saved; const grouped=new Map(); (Array.isArray(athleteRegistrations)?athleteRegistrations:[]).filter(r=>r.relayTeamId).forEach(r=>{if(!grouped.has(r.relayTeamId))grouped.set(r.relayTeamId,{id:r.relayTeamId,eventId:r.eventId,stage:r.relayTeamStage||'prelim',name:r.relayTeamName||'自訂隊伍',group:r.relayTeamGroup||1,lane:r.relayTeamLane||1,color:r.relayTeamColor||'#ffffff',colorName:r.relayTeamColorName||'',members:[]});grouped.get(r.relayTeamId).members.push({studentId:r.studentId,classId:r.classId,name:r.name,leg:r.relayLeg||r.leg,reserve:!!r.relayReserve});}); return [...grouped.values()]; } catch (_) { return []; } })();
+    let customRelayEditingId = '';
+    function saveCustomRelayTeamsLocal(){ try { localStorage.setItem(CUSTOM_RELAY_TEAMS_KEY, JSON.stringify(customRelayTeams)); } catch(e) { console.warn('自訂接力隊伍暫存失敗',e); } }
+    function openCustomRelayTeamModal(){
+      const modal=document.getElementById('customRelayTeamModal'); const sel=document.getElementById('customRelayEvent');
+      const relays=(eventsList||[]).filter(e=>e.category==='接力賽');
+      if(!relays.length){showToast('目前沒有接力賽事，請先新增接力賽項目。','error');return;}
+      sel.innerHTML=relays.map(e=>`<option value="${escapeHtmlForPrint(String(e.id))}">${escapeHtmlForPrint(String(e.name||''))}</option>`).join('');
+      modal.classList.remove('hidden');modal.classList.add('flex');customRelayEditingId='';renderCustomRelayTeamModal();
+    }
+    function closeCustomRelayTeamModal(){const m=document.getElementById('customRelayTeamModal');m.classList.add('hidden');m.classList.remove('flex');}
+    function getCustomRelayStageField(stage){return stage==='final'?'final':'prelim';}
+    function renderCustomRelayTeamModal(){renderCustomRelayAthletes();renderCustomRelayTeamList();}
+    function renderCustomRelayAthletes(){
+      const eventId=String(document.getElementById('customRelayEvent')?.value||''); const stage=getCustomRelayStageField(document.getElementById('customRelayStage')?.value||'prelim');
+      const grade=String(document.getElementById('customRelayGradeFilter')?.value||'all'); const q=String(document.getElementById('customRelaySearch')?.value||'').trim().toLowerCase(); const box=document.getElementById('customRelayAthleteList'); if(!box)return;
+      const source=(athleteRegistrations||[]).filter(r=>String(r.eventId)===eventId && !r.isReserve && (grade==='all'||String(r.classId||'').startsWith(grade)) && (!q||`${r.classId||''} ${r.name||''}`.toLowerCase().includes(q)));
+      const selected=new Set(customRelayTeams.filter(t=>t.id===customRelayEditingId).flatMap(t=>t.members||[]).map(m=>String(m.studentId)));
+      box.innerHTML=source.map(r=>{const assigned=(athleteRegistrations||[]).find(x=>String(x.eventId)===eventId&&String(x.studentId)===String(r.studentId)&&String(x.relayTeamStage||'')===stage&&x.relayTeamId&&x.relayTeamId!==customRelayEditingId);const checked=selected.has(String(r.studentId));return `<label class="flex items-center gap-2 border rounded-lg p-2 text-sm ${assigned?'opacity-40':''}"><input type="checkbox" class="custom-relay-athlete" value="${escapeHtmlForPrint(String(r.studentId))}" ${checked?'checked':''} ${assigned?'disabled':''}><span class="font-bold">${escapeHtmlForPrint(String(r.classId||''))}班</span><span>${escapeHtmlForPrint(String(r.name||''))}</span>${assigned?'<span class="ml-auto text-xs text-amber-700">已編入其他隊</span>':''}</label>`;}).join('')||'<p class="text-sm text-slate-400 p-3">此賽事目前沒有符合條件的正式報名選手。</p>';
+    }
+    function selectAllCustomRelayAthletes(checked){document.querySelectorAll('#customRelayAthleteList .custom-relay-athlete:not(:disabled)').forEach(x=>x.checked=checked);}
+    function renderCustomRelayTeamList(){
+      const eventId=String(document.getElementById('customRelayEvent')?.value||''); const stage=getCustomRelayStageField(document.getElementById('customRelayStage')?.value||'prelim'); const box=document.getElementById('customRelayTeamList');if(!box)return;
+      const list=customRelayTeams.filter(t=>String(t.eventId)===eventId&&t.stage===stage);
+      box.innerHTML=list.map(t=>`<div class="flex flex-wrap items-center gap-2 border rounded-lg p-2 text-sm"><b class="flex-1">${escapeHtmlForPrint(t.name)}</b><span>第${t.group||1}組／第${t.lane||1}道／${(t.members||[]).length}人</span><button onclick="editCustomRelayTeam('${t.id}')" class="px-2 py-1 bg-blue-100 text-blue-800 rounded">編輯</button><button onclick="deleteCustomRelayTeam('${t.id}')" class="px-2 py-1 bg-rose-100 text-rose-800 rounded">刪除</button></div>`).join('')||'<p class="text-xs text-slate-400">尚未建立自訂隊伍。</p>';
+    }
+    function editCustomRelayTeam(id){const t=customRelayTeams.find(x=>x.id===id);if(!t)return;customRelayEditingId=id;document.getElementById('customRelayName').value=t.name||'';document.getElementById('customRelayGroup').value=t.group||1;document.getElementById('customRelayLane').value=t.lane||1;document.getElementById('customRelayColor').value=t.color||'#ef4444';document.getElementById('customRelayColorName').value=t.colorName||'';renderCustomRelayAthletes();document.querySelectorAll('#customRelayAthleteList .custom-relay-athlete').forEach(x=>x.checked=(t.members||[]).some(m=>String(m.studentId)===x.value));}
+    async function deleteCustomRelayTeam(id){const t=customRelayTeams.find(x=>x.id===id);if(!t)return;if(!confirm(`確定刪除「${t.name}」？選手將恢復一般班級接力編組。`))return;const ev=String(t.eventId),stage=t.stage; (athleteRegistrations||[]).filter(r=>String(r.eventId)===ev&&r.relayTeamId===id).forEach(r=>{['relayTeamId','relayTeamName','relayTeamStage','relayTeamGroup','relayTeamLane','relayTeamColor','relayTeamColorName','relayLeg','relayReserve'].forEach(k=>delete r[k]);});(eventResults||[]).filter(r=>String(r.eventId)===ev&&r.relayTeamId===id).forEach(r=>{['relayTeamId','relayTeamName','relayTeamStage','relayTeamGroup','relayTeamLane','relayTeamColor','relayTeamColorName','relayLeg','relayReserve'].forEach(k=>delete r[k]);});customRelayTeams=customRelayTeams.filter(x=>x.id!==id);saveCustomRelayTeamsLocal();saveLocalEventSnapshot();renderCustomRelayTeamModal();try{if(gasSessionToken&&currentUser&&['admin','score'].includes(currentUser.role))await syncFullStateToCloud(false);}catch(e){console.warn(e);}showToast('自訂隊伍已刪除。','success');}
+    async function saveCustomRelayTeam(){
+      const eventId=String(document.getElementById('customRelayEvent').value||'');const stage=getCustomRelayStageField(document.getElementById('customRelayStage').value||'prelim');const name=String(document.getElementById('customRelayName').value||'').trim();const group=Math.max(1,Number(document.getElementById('customRelayGroup').value)||1);const lane=Math.max(1,Number(document.getElementById('customRelayLane').value)||1);const color=document.getElementById('customRelayColor').value||'#ef4444';const colorName=String(document.getElementById('customRelayColorName').value||'').trim();
+      const ids=[...document.querySelectorAll('#customRelayAthleteList .custom-relay-athlete:checked')].map(x=>String(x.value));if(!name){showToast('請輸入隊伍名稱。','error');return;}if(!ids.length){showToast('請至少勾選一位隊員。','error');return;}
+      const id=customRelayEditingId||('RT_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7));const team={id,eventId,stage,name,group,lane,color,colorName,members:ids.map((studentId,i)=>{const r=(athleteRegistrations||[]).find(x=>String(x.eventId)===eventId&&String(x.studentId)===studentId);return{studentId,classId:String(r?.classId||''),name:String(r?.name||''),leg:i+1,reserve:false};})};
+      // 清除本次隊伍舊有選手標記，避免取消勾選者仍被列印。
+      (athleteRegistrations||[]).filter(r=>String(r.eventId)===eventId&&r.relayTeamId===id).forEach(r=>{['relayTeamId','relayTeamName','relayTeamStage','relayTeamGroup','relayTeamLane','relayTeamColor','relayTeamColorName','relayLeg','relayReserve'].forEach(k=>delete r[k]);});
+      for(const studentId of ids){const r=(athleteRegistrations||[]).find(x=>String(x.eventId)===eventId&&String(x.studentId)===studentId);if(!r)continue;const occupied=(athleteRegistrations||[]).find(x=>String(x.eventId)===eventId&&String(x.studentId)===studentId&&x.relayTeamId&&x.relayTeamId!==id&&x.relayTeamStage===stage);if(occupied){showToast(`${r.name} 已編入其他自訂隊伍。`,'error');return;}Object.assign(r,{relayTeamId:id,relayTeamName:name,relayTeamStage:stage,relayTeamGroup:group,relayTeamLane:lane,relayTeamColor:color,relayTeamColorName:colorName,relayLeg:ids.indexOf(studentId)+1,relayReserve:false,group,lane,laneColor:color,laneColorName:colorName});}
+      const at=customRelayTeams.findIndex(x=>x.id===id);if(at>=0)customRelayTeams[at]=team;else customRelayTeams.push(team);customRelayEditingId='';document.getElementById('customRelayName').value='';saveCustomRelayTeamsLocal();saveLocalEventSnapshot();renderCustomRelayTeamModal();renderAdminRegistrationsTable();let ok=false;try{ok=await syncFullStateToCloud(false);}catch(e){console.warn(e);}showToast(ok?'自訂接力隊伍已儲存並同步雲端。':'自訂接力隊伍已儲存於本機；雲端同步未確認，請登入管理帳號後重新同步。',ok?'success':'info');
+    }
+    window.openCustomRelayTeamModal=openCustomRelayTeamModal;window.closeCustomRelayTeamModal=closeCustomRelayTeamModal;window.renderCustomRelayTeamModal=renderCustomRelayTeamModal;window.renderCustomRelayAthletes=renderCustomRelayAthletes;window.selectAllCustomRelayAthletes=selectAllCustomRelayAthletes;window.saveCustomRelayTeam=saveCustomRelayTeam;window.editCustomRelayTeam=editCustomRelayTeam;window.deleteCustomRelayTeam=deleteCustomRelayTeam;
+
     const RELAY_PAPER_CONFIG_KEY = 'jialin_relay_paper_heat_config_v1';
     const relayPaperHeatConfig = (() => { try { return JSON.parse(localStorage.getItem(RELAY_PAPER_CONFIG_KEY) || '{}') || {}; } catch (_) { return {}; } })();
     function relayPaperKey(eventId, stage, classId) { return `${eventId}_${stage}_${classId}`; }
@@ -5595,23 +5788,25 @@
           if (String(ev.category || '') === '接力賽') {
             const stage = String(document.getElementById('paperResultStage')?.value || 'prelim');
             const relayRegs = registrationSource.filter(r => String(r.eventId) === String(ev.id));
-            const classes = [...new Set(relayRegs.map(r => String(r.classId || '')))].filter(Boolean).sort((a,b)=>a.localeCompare(b,'zh-Hant',{numeric:true}));
-            const classSettings = classes.map((cls,idx)=>{
-              const baseSetting = getRelayPaperSetting(ev.id,stage,cls,idx);
-              const finalRows = stage === 'final' ? (eventResults||[]).filter(r=>String(r.eventId)===String(ev.id) && r.stage==='final' && String(r.classId)===cls) : [];
-              const finalRow = finalRows[0];
-              const setting = finalRow ? { ...baseSetting, heat:Number(finalRow.finalGroup || finalRow.group || baseSetting.heat) || baseSetting.heat, lane:Number(finalRow.finalLane || finalRow.lane || baseSetting.lane) || baseSetting.lane, color:finalRow.finalColor || baseSetting.color, colorName:finalRow.finalColorName || baseSetting.colorName } : baseSetting;
-              return { cls, setting, roster:relayRegs.filter(r=>String(r.classId)===cls).sort((a,b)=>(Number(a.leg)||99)-(Number(b.leg)||99)) };
+            const buckets = new Map();
+            relayRegs.forEach(r=>{const key=r.relayTeamId&&r.relayTeamStage===stage?`team:${r.relayTeamId}`:`class:${String(r.classId||'')}`;if(!buckets.has(key))buckets.set(key,[]);buckets.get(key).push(r);});
+            const teamSettings=[...buckets.entries()].map(([key,roster],idx)=>{
+              const first=roster[0]||{};const custom=key.startsWith('team:');
+              const cls=custom?(first.relayTeamName||'自訂隊伍'):String(first.classId||'');
+              const baseSetting=custom?{heat:Number(first.relayTeamGroup)||1,lane:Number(first.relayTeamLane)||idx+1,color:first.relayTeamColor||'#ffffff',colorName:first.relayTeamColorName||''}:getRelayPaperSetting(ev.id,stage,cls,idx);
+              const finalRows=stage==='final'?(eventResults||[]).filter(r=>String(r.eventId)===String(ev.id)&&r.stage==='final'&&(custom?r.relayTeamId===first.relayTeamId:String(r.classId)===cls)):[];
+              const finalRow=finalRows[0];const setting=finalRow?{...baseSetting,heat:Number(finalRow.finalGroup||finalRow.group||baseSetting.heat)||baseSetting.heat,lane:Number(finalRow.finalLane||finalRow.lane||baseSetting.lane)||baseSetting.lane,color:finalRow.finalColor||baseSetting.color,colorName:finalRow.finalColorName||baseSetting.colorName}:baseSetting;
+              return {cls,setting,roster:roster.slice().sort((a,b)=>(Number(a.relayLeg||a.leg)||99)-(Number(b.relayLeg||b.leg)||99))};
             });
-            const selectedHeats = [...new Set(classSettings.map(x=>x.setting.heat))].sort((a,b)=>a-b);
+            const selectedHeats=[...new Set(teamSettings.map(x=>x.setting.heat))].sort((a,b)=>a-b);
             selectedHeats.forEach(heat=>{
-              const teamList = classSettings.filter(x=>x.setting.heat===heat).sort((a,b)=>a.setting.lane-b.setting.lane);
-              if (teamList.length > 6) throw new Error(`${ev.name} 第 ${heat} 組目前有 ${teamList.length} 班，超過每組六隊限制；請先調整接力分組。`);
-              const rows = teamList.map(({cls,setting,roster})=>{
-                const rosterText = roster.map(r=>`${String(Number(r.leg)||0).padStart(2,'0')}${escapeHtmlForPrint(String(r.name||''))}${r.isReserve?'（候補）':''}`).join('、');
-                return `<tr><td>${setting.lane}</td><td><span class="color-chip" style="background:${escapeHtmlForPrint(setting.color)}"></span>${escapeHtmlForPrint(setting.colorName)}</td><td>${escapeHtmlForPrint(cls)} 班</td><td class="relay-roster-cell">${rosterText || '（尚未登錄接力棒次）'}</td><td class="rank-cell"></td><td class="time-cell"></td><td></td></tr>`;
+              const teamList=teamSettings.filter(x=>x.setting.heat===heat).sort((a,b)=>a.setting.lane-b.setting.lane);
+              if(teamList.length>6)throw new Error(`${ev.name} 第 ${heat} 組目前有 ${teamList.length} 隊，超過每組六隊限制；請先調整接力分組。`);
+              const rows=teamList.map(({cls,setting,roster})=>{
+                const rosterText=roster.map(r=>`${String(Number(r.relayLeg||r.leg)||0).padStart(2,'0')}${escapeHtmlForPrint(String(r.name||''))}${r.relayReserve||r.isReserve?'（候補）':''}（${escapeHtmlForPrint(String(r.classId||''))}班）`).join('、');
+                return `<tr><td>${setting.lane}</td><td><span class="color-chip" style="background:${escapeHtmlForPrint(setting.color)}"></span>${escapeHtmlForPrint(setting.colorName)}</td><td>${escapeHtmlForPrint(cls)}${String(cls).includes('隊')?'':' 班'}</td><td class="relay-roster-cell">${rosterText||'（尚未登錄接力棒次）'}</td><td class="rank-cell"></td><td class="time-cell"></td><td></td></tr>`;
               }).join('');
-              pages.push(`<section class="paper-result-page relay-paper-result" style="--result-row-height:21mm;--result-font-size:10pt"><header><h1>${escapeHtmlForPrint(String(systemConfig.schoolName || '新北市立佳林國民中學'))}</h1><h2>${escapeHtmlForPrint(String(systemConfig.academicYear || ''))}　${escapeHtmlForPrint(String(ev.name || ''))}　紙本成績登記表（${stage==='final'?'決賽／總決賽':'初賽／預賽'}）</h2><div class="meta">第 ${heat} 組　｜　每組最多六班　｜　參賽班級：${teamList.length} 班　｜　日期：____________　場次：____________</div></header><table><thead><tr><th>道次</th><th>服裝色</th><th>班級</th><th>接力成員與棒次（01姓名、02姓名……）</th><th class="rank-head">名次</th><th class="time-cell">接力成績</th><th>備註</th></tr></thead><tbody>${rows || '<tr><td colspan="7">本組尚無接力班級名單</td></tr>'}</tbody></table><footer><span>記錄員：________________</span><span>裁判長：________________</span></footer></section>`);
+              pages.push(`<section class="paper-result-page relay-paper-result" style="--result-row-height:21mm;--result-font-size:10pt"><header><h1>${escapeHtmlForPrint(String(systemConfig.schoolName||'新北市立佳林國民中學'))}</h1><h2>${escapeHtmlForPrint(String(systemConfig.academicYear||''))}　${escapeHtmlForPrint(String(ev.name||''))}　紙本成績登記表（${stage==='final'?'決賽／總決賽':'初賽／預賽'}）</h2><div class="meta">第 ${heat} 組　｜　每組最多六隊　｜　參賽隊伍：${teamList.length} 隊　｜　日期：____________　場次：____________</div></header><table><thead><tr><th>道次</th><th>服裝色</th><th>隊伍</th><th>接力成員與棒次（01姓名、02姓名……）</th><th class="rank-head">名次</th><th class="time-cell">接力成績</th><th>備註</th></tr></thead><tbody>${rows||'<tr><td colspan="7">本組尚無接力隊伍</td></tr>'}</tbody></table><footer><span>記錄員：________________</span><span>裁判長：________________</span></footer></section>`);
             });
             return;
           }
@@ -5725,14 +5920,16 @@
       matched.forEach(ev => {
         if (ev.category === '接力賽') {
           const relayRegs = athleteRegistrations.filter(r => String(r.eventId) === String(ev.id));
-          const classIds = [...new Set(relayRegs.map(r => String(r.classId)))].sort((a,b)=>a.localeCompare(b,'zh-Hant',{numeric:true}));
-          classIds.forEach(cls => {
-            const lane = Number(relayLaneAssignments[String(ev.id)+'_'+cls]) || (classIds.indexOf(cls)+1);
-            const color = getEventLaneColor(ev, lane);
-            const colorName = getEventLaneColorName(ev, lane);
-            const roster = relayRegs.filter(r=>String(r.classId)===cls).sort((a,b)=>(Number(a.leg)||99)-(Number(b.leg)||99));
-            const relayRows = roster.map((r,i)=>`<tr><td>${i+1}</td><td>第 ${Number(r.leg)||'—'} 棒</td><td>${escapeHtmlForPrint(String(r.name||''))}${r.isReserve?'（候補）':''}</td><td>□ 到　□ 缺</td><td></td></tr>`).join('');
-            printHtml += `<section class="relay-check-page"><header><h1>${escapeHtmlForPrint(String(systemConfig.schoolName||''))}</h1><h2>${escapeHtmlForPrint(String(systemConfig.academicYear||''))}　${escapeHtmlForPrint(String(ev.name||''))}　接力賽檢錄點名單</h2><div>班級：${escapeHtmlForPrint(cls)} 班　｜　道次：第 ${lane} 道　｜　道次顏色：<span class="relay-color" style="background:${escapeHtmlForPrint(color)}"></span> ${escapeHtmlForPrint(colorName)}　｜　選手：${roster.length} 人</div></header><table><thead><tr><th>序</th><th>棒次</th><th>選手姓名</th><th>檢錄</th><th>備註</th></tr></thead><tbody>${relayRows}</tbody></table><footer>檢錄裁判：________________　裁判長：________________　日期：____________</footer></section>`;
+          const buckets = new Map();
+          relayRegs.forEach(r => { const key=r.relayTeamId ? `team:${r.relayTeamId}` : `class:${String(r.classId||'')}`; if(!buckets.has(key)) buckets.set(key,[]); buckets.get(key).push(r); });
+          [...buckets.entries()].forEach(([key,roster],idx) => {
+            const custom=key.startsWith('team:'); const first=roster[0]||{}; const label=custom?(first.relayTeamName||'自訂隊伍'):`${first.classId||''} 班`;
+            const lane=Number(custom?first.relayTeamLane:(relayLaneAssignments[String(ev.id)+'_'+first.classId]))||(idx+1);
+            const color=custom?(first.relayTeamColor||getEventLaneColor(ev,lane)):getEventLaneColor(ev,lane);
+            const colorName=custom?(first.relayTeamColorName||getEventLaneColorName(ev,lane)):getEventLaneColorName(ev,lane);
+            roster.sort((a,b)=>(Number(a.relayLeg||a.leg)||99)-(Number(b.relayLeg||b.leg)||99));
+            const relayRows=roster.map((r,i)=>`<tr><td>${i+1}</td><td>第 ${Number(r.relayLeg||r.leg)||'—'} 棒</td><td>${escapeHtmlForPrint(String(r.name||''))}${r.relayReserve||r.isReserve?'（候補）':''}</td><td>□ 到　□ 缺</td><td>${escapeHtmlForPrint(String(r.classId||''))}班</td></tr>`).join('');
+            printHtml += `<section class="relay-check-page"><header><h1>${escapeHtmlForPrint(String(systemConfig.schoolName||''))}</h1><h2>${escapeHtmlForPrint(String(systemConfig.academicYear||''))}　${escapeHtmlForPrint(String(ev.name||''))}　接力賽檢錄點名單</h2><div>隊伍：${escapeHtmlForPrint(label)}　｜　道次：第 ${lane} 道　｜　道次顏色：<span class="relay-color" style="background:${escapeHtmlForPrint(color)}"></span> ${escapeHtmlForPrint(colorName)}　｜　選手：${roster.length} 人</div></header><table><thead><tr><th>序</th><th>棒次</th><th>選手姓名</th><th>檢錄</th><th>原班級</th></tr></thead><tbody>${relayRows}</tbody></table><footer>檢錄裁判：________________　裁判長：________________　日期：____________</footer></section>`;
           });
           return;
         }
@@ -5951,7 +6148,15 @@
         const ev = eventsList.find(e => e.id === r.eventId);
         return ev && r.stage === 'final' && Number(r.rank) > 0 && Number(r.rank) <= getEventAwardQuota(ev);
       }).map(r => ({ r, ev: eventsList.find(e => e.id === r.eventId) }))
-        .sort((a,b) => Number(a.ev.grade)-Number(b.ev.grade) || (a.ev.name||'').localeCompare(b.ev.name||'', 'zh-Hant') || Number(a.r.rank)-Number(b.r.rank) || String(a.r.classId||'').localeCompare(String(b.r.classId||''), 'zh-Hant'));
+        .sort((a,b) => {
+          const base = Number(a.ev.grade)-Number(b.ev.grade) || (a.ev.name||'').localeCompare(b.ev.name||'', 'zh-Hant');
+          if (base) return base;
+          const rankDiff = Number(a.r.rank)-Number(b.r.rank);
+          if (rankDiff) return rankDiff;
+          const aSportsFirst = a.r.isSportsClass && (a.r.note === '體育班最優' || a.r.note === '體育班前二名保留名額');
+          const bSportsFirst = b.r.isSportsClass && (b.r.note === '體育班最優' || b.r.note === '體育班前二名保留名額');
+          return Number(bSportsFirst)-Number(aSportsFirst) || String(a.r.classId||'').localeCompare(String(b.r.classId||''), 'zh-Hant', {numeric:true});
+        });
       if (!winners.length) { showToast('目前沒有已核定且符合獲獎名次的決賽紀錄。', 'error'); return; }
       winners.forEach(({r,ev}) => {
         const classId = String(r.classId || r.class || '');
@@ -6022,7 +6227,7 @@
           // 數位套印版：依決賽實際名次輸出前 N 名；不再顯示成績欄，版型與手寫版一致。
           const res = eventResults
             .filter(r => r.eventId === ev.id && r.stage === 'final' && r.rank > 0 && r.rank <= awardQuota)
-            .sort((a, b) => a.rank - b.rank);
+            .sort((a, b) => a.rank - b.rank || Number(!!b.isSportsClass) - Number(!!a.isSportsClass));
 
           for (let i = 0; i < awardQuota; i++) {
             const r = res[i];
