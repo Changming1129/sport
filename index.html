@@ -4143,10 +4143,11 @@
       const triggerCoFirst = isCoFirstRuleEnabled && firstPlaceIsSports && secondPlaceIsRegular;
       const regularItems = (specialEightWinners || triggerCoFirst) ? parsedScores.filter(x => !x.isSports) : [];
       const regularRankByStudent = {};
-      if (specialEightWinners) {
+      if (specialEightWinners || triggerCoFirst) {
         regularItems.forEach((item, idx) => {
           const prev = regularItems[idx - 1];
-          // 同成績並列，後續名次採競賽排名（例如 1、1、3）。
+          // 體育班第一、普通班原始第二名並列第一；普通班後續從第二名起排。
+          // 普通班內同成績採競賽排名（例如 1、1、3；或 2、2、4）。
           regularRankByStudent[item.cand.studentId] = idx === 0 ? 1 :
             (item.numericScore === prev.numericScore ? regularRankByStudent[prev.cand.studentId] : idx + 1);
         });
