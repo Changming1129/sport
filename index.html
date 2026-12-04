@@ -3897,6 +3897,31 @@
       renderScoreEntryTable();
     }
 
+    // 將田徑時間格式轉為秒數，支援 1'02''46（1分2秒46百分秒）、
+    // 1:02.46、62.46 等格式；保留原始輸入字串供畫面與列印使用。
+    function parseAthleticsScore(value) {
+      const raw = String(value == null ? '' : value).trim();
+      if (!raw) return null;
+      // 分'秒''百分秒，例如 1'02''46 或 1'02"46
+      let m = raw.match(/^(\d+)\s*['′’分]\s*(\d{1,2})\s*(?:['"″”秒]){1,2}\s*(\d{1,2})$/);
+      if (m) {
+        const minutes = Number(m[1]), seconds = Number(m[2]), hundredths = Number(m[3]);
+        if (seconds >= 60 || hundredths >= 100) return null;
+        return minutes * 60 + seconds + hundredths / 100;
+      }
+      // 分:秒.百分秒，例如 1:02.46
+      m = raw.match(/^(\d+):(\d{1,2})(?:\.(\d{1,2}))?$/);
+      if (m) {
+        const minutes = Number(m[1]), seconds = Number(m[2]), fraction = Number((m[3] || '0').padEnd(2, '0'));
+        if (seconds >= 60) return null;
+        return minutes * 60 + seconds + fraction / 100;
+      }
+      // 秒.百分秒或純秒，例如 62.46、12.35、12
+      if (!/^\d+(?:\.\d{1,2})?$/.test(raw)) return null;
+      const num = Number(raw);
+      return Number.isFinite(num) ? num : null;
+    }
+
     function isSportsClassById(classId) {
       const key = String(classId == null ? '' : classId).trim();
       const raw = classTypesMap && (classTypesMap[key] != null ? classTypesMap[key] : classTypesMap[Number(key)]);
@@ -3988,7 +4013,7 @@
       const sortKey = scoreTableSort.key;
       const sortDir = scoreTableSort.direction === 'asc' ? 1 : -1;
       const rankValue = cand => { const r = eventResults.find(x => x.eventId === eventId && x.stage === stage && x.studentId === cand.studentId); return r && Number(r.rank) > 0 ? Number(r.rank) : Number.MAX_SAFE_INTEGER; };
-      const scoreValue = cand => { const draft = scoreDraftValues[`${eventId}_${stage}_${cand.studentId}`]; const r = eventResults.find(x => x.eventId === eventId && x.stage === stage && x.studentId === cand.studentId); const v = draft != null ? draft : (r ? r.score : ''); return v === '' || !Number.isFinite(Number(v)) ? Number.MAX_SAFE_INTEGER : Number(v); };
+      const scoreValue = cand => { const draft = scoreDraftValues[`${eventId}_${stage}_${cand.studentId}`]; const r = eventResults.find(x => x.eventId === eventId && x.stage === stage && x.studentId === cand.studentId); const v = draft != null ? draft : (r ? r.score : ''); const parsed = parseAthleticsScore(v); return parsed == null ? Number.MAX_SAFE_INTEGER : parsed; };
       candidates.sort((a,b) => {
         if (scoreTableSort.groupLaneMode || sortKey === 'lane') {
           const groupDiff = Number(a.group || 1) - Number(b.group || 1);
@@ -4040,7 +4065,7 @@
               </span>
             </td>
             <td class="p-3.5">
-              <input type="text" id="scoreInput_${cand.studentId}" value="${curScore}" placeholder="例如 12.35" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-1 font-mono font-bold text-sm w-36">
+              <input type="text" id="scoreInput_${cand.studentId}" value="${curScore}" placeholder="例如 1&#39;02&#39;&#39;46 或 12.35" title="徑賽可輸入 1'02''46（百分之一秒）或 12.35" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-1 font-mono font-bold text-sm w-36">
             </td>
             <td class="p-3.5 font-black text-indigo-900">
               <div>${curRank}</div>
@@ -4109,8 +4134,8 @@
       candidates.forEach(cand => {
         const input = document.getElementById(`scoreInput_${cand.studentId}`);
         const valStr = input ? input.value.trim() : '';
-        const num = parseFloat(valStr);
-        if (!isNaN(num)) {
+        const num = parseAthleticsScore(valStr);
+        if (num != null) {
           parsedScores.push({
             cand,
             scoreStr: valStr,
