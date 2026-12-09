@@ -883,18 +883,21 @@
           </div>
 
           <div id="scoreTableWrapper" class="w-full overflow-hidden">
-            <table id="adminScoreTable" class="w-full text-left text-sm text-slate-700">
+            <table id="adminScoreTable" class="w-full table-fixed text-left text-sm text-slate-700">
+              <colgroup>
+                <col style="width:6%"><col style="width:8%"><col style="width:8%"><col style="width:25%"><col style="width:7%"><col style="width:10%"><col style="width:11%"><col style="width:13%"><col style="width:12%">
+              </colgroup>
               <thead class="bg-slate-50 text-slate-500 font-bold border-b">
                 <tr>
                   <th class="p-3.5 cursor-pointer select-none whitespace-nowrap" onclick="sortScoreTableBy('group')">組別 <span id="scoreSort_group">↕</span></th>
                   <th class="p-3.5 cursor-pointer select-none whitespace-nowrap" onclick="sortScoreTableBy('lane')">道次/序位 <span id="scoreSort_lane">↕</span></th>
                   <th class="p-3.5 cursor-pointer select-none whitespace-nowrap" onclick="sortScoreTableBy('classId')">班級 <span id="scoreSort_classId">↕</span></th>
-                  <th class="p-3.5">選手名單 / 棒次</th>
+                  <th class="p-2.5 whitespace-normal break-words leading-snug">選手名單 / 棒次</th>
                   <th class="p-3.5 cursor-pointer select-none whitespace-nowrap" onclick="sortScoreTableBy('classType')">班級屬性 <span id="scoreSort_classType">↕</span></th>
                   <th class="p-3.5 cursor-pointer select-none whitespace-nowrap" onclick="sortScoreTableBy('score')">最佳成績 <span id="scoreSort_score">↕</span></th>
-                  <th class="p-3.5 whitespace-nowrap">次佳成績（跳遠；最佳成績相同時比較）</th>
-                  <th class="p-3.5 cursor-pointer select-none whitespace-nowrap" onclick="sortScoreTableBy('rank')">核算名次／人工指定</th>
-                  <th class="p-3.5">特殊備註／獎狀設定</th>
+                  <th class="p-2.5 whitespace-normal break-words leading-snug">次佳成績<br><span class="text-[10px] font-medium">（跳遠；最佳成績相同時比較）</span></th>
+                  <th class="p-2.5 cursor-pointer select-none whitespace-normal break-words leading-snug" onclick="sortScoreTableBy('rank')">核算名次／人工指定</th>
+                  <th class="p-2.5 whitespace-normal break-words leading-snug">特殊備註／獎狀設定</th>
                 </tr>
               </thead>
               <tbody id="adminScoreTableBody" class="divide-y divide-slate-100">
@@ -2197,6 +2200,14 @@
     <span id="toastMsg">操作已成功完成</span>
   </div>
 
+  <style>
+    #adminScoreTable { width:100%; table-layout:fixed; }
+    #adminScoreTable th, #adminScoreTable td { min-width:0; overflow-wrap:anywhere; vertical-align:top; }
+    #adminScoreTable thead th { white-space:normal; line-height:1.35; }
+    #adminScoreTable tbody td:nth-child(4) { overflow:hidden; }
+    #adminScoreTable tbody td:nth-child(4) > div { width:100%; min-width:0; }
+    #adminScoreTable input, #adminScoreTable select { max-width:100%; }
+  </style>
   <script>
     /* Global Application State */
     let currentUser = null; // null: 訪客, { role: 'admin' }, { role: 'score' }, { role: 'class', classId: '701' }
@@ -3777,8 +3788,8 @@
             <td class="p-3.5 font-bold">${r.grade} 年級</td>
             <td class="p-3.5 font-black text-slate-900">${ev.name}</td>
             <td class="p-3.5 font-bold">${r.classId} 班</td>
-            <td class="p-3.5">
-              <span class="px-2.5 py-1 rounded text-xs font-bold ${isSports ? 'bg-purple-100 text-purple-800' : 'bg-slate-100 text-slate-600'}">
+            <td class="p-2.5">
+              <span class="px-2 py-1 rounded text-xs font-bold ${isSports ? 'bg-purple-100 text-purple-800' : 'bg-slate-100 text-slate-600'}">
                 ${isSports ? '體育班' : '普通班'}
               </span>
             </td>
@@ -3787,7 +3798,7 @@
               ${r.leg ? `<span class="ml-1 text-xs text-indigo-600">[第${r.leg}棒]</span>` : ''}
             </td>
             <td class="p-3.5 font-mono font-bold">第 ${displayGroup} 組</td>
-            <td class="p-3.5 font-mono font-black text-blue-900 whitespace-nowrap">${eventUsesLanes(ev) ? `<span class="inline-block w-3 h-3 rounded-full mr-1.5 align-middle border border-slate-400" style="background:${laneColor}"></span>` : ''}${laneText}</td>
+            <td class="p-2.5 font-mono font-black text-blue-900 whitespace-normal break-words">${eventUsesLanes(ev) ? `<span class="inline-block w-3 h-3 rounded-full mr-1.5 align-middle border border-slate-400" style="background:${laneColor}"></span>` : ''}${laneText}</td>
             <td class="p-3.5 text-right whitespace-nowrap">
               <div class="flex items-center justify-end gap-2">
                 <button onclick="openRegistrationEditModal('${r.id}')" class="px-2.5 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 font-bold text-xs">
@@ -4152,7 +4163,7 @@
           relayScoreKey: key,
           relayTeamId: custom ? first.relayTeamId : '',
           relayTeamName: teamName,
-          relayMembers: members.map(m => ({studentId:m.studentId,classId:m.classId,name:m.name,leg:m.relayLeg || m.leg || '',reserve:!!(m.isReserve || m.relayReserve)})),
+          relayMembers: members.map(m => { const reserve=!!(m.isReserve || m.relayReserve); const hasActual=Object.prototype.hasOwnProperty.call(m,'relayActualPlayed'); return {studentId:m.studentId,classId:m.classId,name:m.name,leg:m.relayLeg || m.leg || '',reserve,actualPlayed:hasActual ? !!m.relayActualPlayed : !reserve}; }),
           relayMemberNames: memberNames.join('、'),
           classId: custom ? (first.classId || '體育班') : first.classId,
           name: teamName,
@@ -4245,25 +4256,25 @@
 
         return `
           <tr class="hover:bg-slate-50 transition">
-            <td class="p-3.5 font-mono font-bold whitespace-nowrap min-w-[5.5rem]">第 ${cand.group || 1} 組</td>
-            <td class="p-3.5 font-mono font-black text-blue-900 whitespace-nowrap">${eventUsesLanes(targetEvent) ? `<span class="inline-block w-3 h-3 rounded-full mr-1.5 align-middle border border-slate-400" style="background:${laneColor}"></span>` : ''}${laneText}${laneEditor}</td>
-            <td class="p-3.5 font-bold">${cand.isRelayTeam ? (cand.relayTeamName || cand.name) : `${cand.classId} 班`}</td>
-            <td class="p-3.5 font-black text-slate-900">${cand.name}${cand.isRelayTeam && cand.relayMemberNames ? `<div class="mt-1 text-[10px] leading-4 font-normal text-slate-500">隊員：${escapeHtmlForPrint(cand.relayMemberNames)}</div>` : ''}</td>
-            <td class="p-3.5">
-              <span class="px-2.5 py-1 rounded text-xs font-bold ${isSports ? 'bg-purple-100 text-purple-800' : 'bg-slate-100 text-slate-600'}">
+            <td class="p-2.5 font-mono font-bold whitespace-normal break-words">第 ${cand.group || 1} 組</td>
+            <td class="p-2.5 font-mono font-black text-blue-900 whitespace-normal break-words">${eventUsesLanes(targetEvent) ? `<span class="inline-block w-3 h-3 rounded-full mr-1.5 align-middle border border-slate-400" style="background:${laneColor}"></span>` : ''}${laneText}${laneEditor}</td>
+            <td class="p-2.5 font-bold whitespace-normal break-words">${cand.isRelayTeam ? (cand.relayTeamName || cand.name) : `${cand.classId} 班`}</td>
+            <td class="p-2.5 font-black text-slate-900 whitespace-normal break-words">${cand.name}${cand.isRelayTeam && Array.isArray(cand.relayMembers) ? `<div class="mt-2 grid grid-cols-1 gap-1.5 w-full min-w-0">${cand.relayMembers.slice().sort((a,b)=>Number(a.leg||999)-Number(b.leg||999)).map(m=>`<div class="flex flex-col items-start gap-1 rounded-lg border w-full min-w-0 ${m.reserve ? 'border-amber-200 bg-amber-50' : 'border-slate-100 bg-slate-50'} px-2 py-1.5 text-[11px] leading-5 font-medium"><span class="w-full min-w-0 whitespace-normal break-words leading-snug">${m.leg ? `第 ${escapeHtmlForPrint(String(m.leg))} 棒　` : ''}${escapeHtmlForPrint(String(m.name||''))} <span class="text-slate-500">${escapeHtmlForPrint(String(m.classId||''))}班</span> ${m.reserve ? '<span class="text-amber-700 font-bold">（候補）</span>' : '<span class="text-emerald-700 font-bold">（正選）</span>'}</span><label class="inline-flex items-center gap-1.5 whitespace-nowrap font-bold ${m.actualPlayed ? 'text-emerald-700' : 'text-slate-500'}"><input type="checkbox" ${m.actualPlayed ? 'checked' : ''} onchange="setRelayActualPlayedFromScore('${String(eventId).replace(/'/g, '')}','${String(m.studentId).replace(/'/g, '')}',this.checked)">實際上場</label></div>`).join('')}</div>` : ''}</td>
+            <td class="p-2.5">
+              <span class="px-2 py-1 rounded text-xs font-bold ${isSports ? 'bg-purple-100 text-purple-800' : 'bg-slate-100 text-slate-600'}">
                 ${isSports ? '體育班' : '普通班'}
               </span>
             </td>
-            <td class="p-3.5"><input type="text" id="scoreInput_${cand.studentId}" value="${curScore}" placeholder="例如 12.35" title="輸入最佳成績；徑賽可輸入時間格式" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-1 font-mono font-bold text-sm w-36"></td>
-            <td class="p-3.5">${showSecondBest ? `<input type="text" id="secondScoreInput_${cand.studentId}" value="${escapeHtmlForPrint(secondScore)}" placeholder="次佳" onchange="updateScoreExtraField('${String(cand.studentId).replace(/'/g, '')}','secondBestScore',this.value)" class="bg-slate-50 border border-slate-300 rounded-lg px-2 py-1 font-mono text-sm w-24">` : '<span class="text-slate-300">—</span>'}</td>
-            <td class="p-3.5 font-black text-indigo-900">
+            <td class="p-2.5"><input type="text" id="scoreInput_${cand.studentId}" value="${curScore}" placeholder="例如 12.35" title="輸入最佳成績；徑賽可輸入時間格式" class="bg-slate-50 border border-slate-300 rounded-xl px-2 py-1 font-mono font-bold text-sm w-full max-w-full"></td>
+            <td class="p-2.5">${showSecondBest ? `<input type="text" id="secondScoreInput_${cand.studentId}" value="${escapeHtmlForPrint(secondScore)}" placeholder="次佳" onchange="updateScoreExtraField('${String(cand.studentId).replace(/'/g, '')}','secondBestScore',this.value)" class="bg-slate-50 border border-slate-300 rounded-lg px-2 py-1 font-mono text-sm w-full max-w-full">` : '<span class="text-slate-300">—</span>'}</td>
+            <td class="p-2.5 font-black text-indigo-900 whitespace-normal break-words">
               <div>${curRank}</div>
               <label class="block mt-1 text-[10px] text-slate-500 font-normal">人工名次
                 <select onchange="updateScoreExtraField('${String(cand.studentId).replace(/'/g, '')}','manualRank',this.value)" class="border rounded px-1 py-0.5 text-xs bg-white"><option value="0">自動</option>${[1,2,3,4,5,6].map(n=>`<option value="${n}" ${manualRank===n?'selected':''}>第${n}名</option>`).join('')}</select>
               </label>
               ${isAwardWinner ? `<span class="inline-flex items-center mt-1 px-2 py-0.5 rounded-lg bg-amber-100 text-amber-900 border border-amber-300 text-xs font-black">🏆 獲獎（前 ${awardQuota} 名）</span>` : ''}
             </td>
-            <td class="p-3.5"><span class="text-xs text-slate-500">${existing && existing.note ? existing.note : '－'}</span><label class="flex items-center gap-1 mt-1 text-[10px] text-slate-600"><input type="checkbox" ${hideCertificateScore?'checked':''} onchange="updateScoreExtraField('${String(cand.studentId).replace(/'/g, '')}','hideCertificateScore',this.checked)">獎狀隱藏成績</label></td>
+            <td class="p-2.5 whitespace-normal break-words"><span class="text-xs text-slate-500">${existing && existing.note ? existing.note : '－'}</span><label class="flex items-center gap-1 mt-1 text-[10px] text-slate-600"><input type="checkbox" ${hideCertificateScore?'checked':''} onchange="updateScoreExtraField('${String(cand.studentId).replace(/'/g, '')}','hideCertificateScore',this.checked)">獎狀隱藏成績</label></td>
           </tr>
         `;
       }).join('');
@@ -5267,10 +5278,37 @@
         }).map(member => ({
           studentId: member.studentId, classId: member.classId, name: member.name,
           leg: member.relayLeg || member.leg || '',
-          reserve: !!(member.isReserve || member.relayReserve)
+          reserve: !!(member.isReserve || member.relayReserve),
+          actualPlayed: !!member.relayActualPlayed
         }));
       }
-      return members.filter(member => !member.reserve && !member.isReserve && !member.relayReserve && member.studentId);
+      // 正選預設列印；候補只有管理者勾選「實際上場」後才列入個人獎狀。
+      return members.filter(member => (member.actualPlayed === true || member.relayActualPlayed === true || ((!member.reserve && !member.isReserve && !member.relayReserve) && member.actualPlayed !== false && member.relayActualPlayed !== false)) && member.studentId);
+    }
+
+    async function setRelayActualPlayedFromScore(eventId, studentId, checked) {
+      const eid = String(eventId);
+      const sid = String(studentId);
+      (athleteRegistrations || []).forEach(reg => {
+        if (String(reg.eventId) === eid && String(reg.studentId) === sid) reg.relayActualPlayed = !!checked;
+      });
+      (eventResults || []).forEach(result => {
+        if (String(result.eventId) !== eid || !Array.isArray(result.relayMembers)) return;
+        result.relayMembers = result.relayMembers.map(member => String(member.studentId) === sid
+          ? { ...member, actualPlayed: !!checked, relayActualPlayed: !!checked } : member);
+      });
+      saveLocalEventSnapshot();
+      renderScoreEntryTable();
+      if (document.getElementById('certBatchPrintModal') && !document.getElementById('certBatchPrintModal').classList.contains('hidden')) renderCertBatchCandidateList();
+      try { if (gasSessionToken && currentUser && ['admin','score'].includes(currentUser.role)) await syncFullStateToCloud(false); }
+      catch (err) { console.warn('候補實際上場狀態雲端同步失敗', err); showToast('已先儲存本機；雲端同步失敗，請稍後重新同步。','warning'); return; }
+      showToast(checked ? '已更新實際上場名單，將同步影響獎狀及獲獎名單。' : '已取消實際上場，將不列入獎狀及獲獎名單。', 'success');
+    }
+
+    async function setRelayMemberActualPlayed(resultId, studentId, checked) {
+      const result = eventResults.find(r => String(r.id) === String(resultId));
+      if (!result) return;
+      return setRelayActualPlayedFromScore(result.eventId, studentId, checked);
     }
 
     function getRelayCertificateMemberRecordId(result, member) {
@@ -5468,6 +5506,17 @@
         return Number(bSportsFirst) - Number(aSportsFirst) || String(a.classId || '').localeCompare(String(b.classId || ''), 'zh-Hant', {numeric:true});
       });
 
+      // 接力實際上場名單以「成績試算」勾選狀態為唯一來源；開啟獎狀室時重新從報名資料同步，
+      // 避免成績表已勾選，但 eventResults 內較早建立的 relayMembers 快照仍是舊狀態。
+      rankedResults.forEach(result => {
+        const ev = eventsList.find(item => String(item.id) === String(result.eventId));
+        if (!ev || ev.category !== '接力賽' || !result.isRelayTeam) return;
+        const candidates = getScoreCandidates(result.eventId, ev, result.stage || 'final');
+        const teamKey = result.relayScoreKey || (result.relayTeamId ? `team:${result.relayTeamId}` : `class:${String(result.classId || '')}`);
+        const liveTeam = candidates.find(candidate => candidate.isRelayTeam && String(candidate.relayScoreKey || '') === String(teamKey));
+        if (liveTeam && Array.isArray(liveTeam.relayMembers)) result.relayMembers = liveTeam.relayMembers;
+      });
+
       if (rankedResults.length === 0) {
         container.innerHTML = '<div class="text-center text-slate-400 py-10">查無符合條件之獲獎紀錄（請先至成績試算核定名次）</div>';
         if (countEl) countEl.innerText = '已選取 0 人';
@@ -5480,22 +5529,23 @@
           const printed = isCertPrinted(r);
           const rec = getCertPrintRecord(r);
           return `
-            <div class="flex items-center justify-between p-3 bg-white border ${printed ? 'border-emerald-300 bg-emerald-50/40' : 'border-slate-200'} rounded-xl transition">
-              <div class="flex items-center space-x-3 min-w-0">
-                <input type="checkbox" name="certCandidateCheck" value="${r.id}" ${printed ? '' : 'checked'} ${printed ? 'disabled title=\"已列印，請取消「僅未列印」篩選後才能重新列印\"' : ''} onchange="updateCertSelectedCount()" class="w-4 h-4 rounded text-indigo-600">
-                <span class="px-2.5 py-0.5 rounded text-xs font-black ${getCertEffectiveRank(r) === 1 ? 'bg-amber-100 text-amber-900 border border-amber-300' : 'bg-slate-100 text-slate-700'} whitespace-nowrap" title="${Number(r.manualRank || 0) > 0 ? '名次取自成績試算的手動設定' : '名次取自自動核算'}">${getCertEffectiveRankLabel(r)}</span>
-                <span class="font-bold text-slate-800 whitespace-nowrap">${r.classId} 班</span>
-                <span class="font-black text-slate-900 whitespace-nowrap">${r.name}</span>
-                ${r.isSportsClass ? '<span class="text-[11px] px-1.5 py-0.2 bg-purple-100 text-purple-800 rounded font-bold whitespace-nowrap">體育班</span>' : ''}
-                ${rec.serialNo ? `<span class="text-[11px] px-1.5 py-0.2 bg-indigo-50 text-indigo-700 rounded font-bold whitespace-nowrap">${rec.serialNo}</span>` : ''}
+            <div class="flex flex-col gap-2 p-3 bg-white border ${printed ? 'border-emerald-300 bg-emerald-50/40' : 'border-slate-200'} rounded-xl transition">
+              <div class="flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0 w-full">
+                <input type="checkbox" name="certCandidateCheck" value="${r.id}" ${printed ? '' : 'checked'} ${printed ? 'disabled title=\"已列印，請取消「僅未列印」篩選後才能重新列印\"' : ''} onchange="updateCertSelectedCount()" class="w-4 h-4 rounded text-indigo-600 shrink-0">
+                <span class="px-2.5 py-0.5 rounded text-xs font-black ${getCertEffectiveRank(r) === 1 ? 'bg-amber-100 text-amber-900 border border-amber-300' : 'bg-slate-100 text-slate-700'} whitespace-nowrap shrink-0" title="${Number(r.manualRank || 0) > 0 ? '名次取自成績試算的手動設定' : '名次取自自動核算'}">${getCertEffectiveRankLabel(r)}</span>
+                <span class="font-bold text-slate-800 whitespace-nowrap shrink-0">${r.classId} 班</span>
+                <span class="font-black text-slate-900 min-w-0 ${r.isRelayTeam ? 'w-full pl-6 whitespace-normal break-words leading-snug' : 'whitespace-normal break-words'}">${r.name}</span>
+                ${r.isSportsClass ? '<span class="text-[11px] px-1.5 py-0.2 bg-purple-100 text-purple-800 rounded font-bold whitespace-nowrap shrink-0">體育班</span>' : ''}
+                ${rec.serialNo ? `<span class="text-[11px] px-1.5 py-0.2 bg-indigo-50 text-indigo-700 rounded font-bold whitespace-nowrap shrink-0">${rec.serialNo}</span>` : ''}
               </div>
-              <div class="flex items-center gap-2 ml-3 shrink-0">
+              <div class="flex flex-wrap items-center gap-x-3 gap-y-1 ml-3 min-w-0">
                 <label class="flex items-center gap-1.5 text-xs font-black ${printed ? 'text-emerald-700' : 'text-slate-500'} cursor-pointer">
                   <input type="checkbox" ${printed ? 'checked' : ''} onchange="setCertPrintedStatus('${r.id}', this.checked)" class="w-4 h-4 rounded text-emerald-600">
                   已列印
                 </label>
-                <span class="text-slate-500 font-medium text-xs hidden sm:inline">[${ev.grade}年] ${ev.name} ${r.score ? '(' + r.score + ')' : ''}</span>
+                <span class="text-slate-500 font-medium text-xs min-w-0 whitespace-normal break-words leading-snug">[${ev.grade}年] ${ev.name} ${r.score ? '(' + r.score + ')' : ''}</span>
               </div>
+              ${r.isRelayTeam && Array.isArray(r.relayMembers) ? `<div class="w-full min-w-0 border-t border-slate-100 pt-2 grid grid-cols-1 gap-2"><div class="text-[11px] font-bold text-indigo-700">實際上場名單（同步成績試算勾選結果，列印時不需重選）</div>${r.relayMembers.slice().sort((a,b)=>Number(a.leg||999)-Number(b.leg||999)).map(m=>{const active=m.actualPlayed===true||m.relayActualPlayed===true;return `<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 min-w-0 rounded-lg px-2 py-2 ${active?'bg-emerald-50 text-emerald-800':'bg-slate-50 text-slate-400'} text-xs"><span class="block w-full sm:flex-1 min-w-0 whitespace-normal break-words leading-snug">${m.leg ? `第 ${escapeHtmlForPrint(String(m.leg))} 棒　` : ''}${escapeHtmlForPrint(String(m.name||''))}（${escapeHtmlForPrint(String(m.classId||r.classId||''))}班）${m.reserve ? '－候補' : '－正選'}</span><span class="inline-flex self-start sm:self-auto shrink-0 items-center gap-1.5 font-bold">${active?'✓ 已列入實際上場／獎狀':'未列入實際上場'}</span></div>`}).join('')}</div>` : ''}
             </div>
           `;
         }).join('');
@@ -6670,12 +6720,13 @@
       const rows = [['學年度','年級','賽事項目','類別','名次','班級','座號','姓名','成績','單位','賽事階段']];
       const winners = eventResults.filter(r => {
         const ev = eventsList.find(e => e.id === r.eventId);
-        return ev && r.stage === 'final' && Number(r.rank) > 0 && Number(r.rank) <= getEventAwardQuota(ev);
+        const effectiveRank = getCertEffectiveRank(r);
+        return ev && r.stage === 'final' && effectiveRank > 0 && effectiveRank <= getEventAwardQuota(ev);
       }).map(r => ({ r, ev: eventsList.find(e => e.id === r.eventId) }))
         .sort((a,b) => {
           const base = Number(a.ev.grade)-Number(b.ev.grade) || (a.ev.name||'').localeCompare(b.ev.name||'', 'zh-Hant');
           if (base) return base;
-          const rankDiff = Number(a.r.rank)-Number(b.r.rank);
+          const rankDiff = getCertEffectiveRank(a.r)-getCertEffectiveRank(b.r);
           if (rankDiff) return rankDiff;
           const aSportsFirst = a.r.isSportsClass && (a.r.note === '體育班最優' || a.r.note === '體育班前二名保留名額');
           const bSportsFirst = b.r.isSportsClass && (b.r.note === '體育班最優' || b.r.note === '體育班前二名保留名額');
@@ -6695,7 +6746,26 @@
         const seat = student
           ? (student.seat ?? student.seatNo ?? student.seatNumber ?? student.seat_no ?? student.number ?? r.seat ?? r.seatNo ?? r.seatNumber ?? '')
           : (r.seat ?? r.seatNo ?? r.seatNumber ?? '');
-        rows.push([systemConfig.academicYear || '', `${ev.grade || ''}年級`, ev.name || '', ev.category || '', r.rankLabel || `第${r.rank}名`, classId, seat, winnerName, r.score ?? r.result ?? '', r.unit || ev.unit || '', '決賽']);
+        const effectiveRank = getCertEffectiveRank(r);
+        const rankText = getCertEffectiveRankLabel(r) || `第${effectiveRank}名`;
+        if (ev.category === '接力賽' && r.isRelayTeam) {
+          // 接力賽成績以隊伍計名次，匯出則展開每位實際參賽選手；候補須先在獎狀室勾選實際上場。
+          const eventStageCandidates = getScoreCandidates(r.eventId, ev, r.stage || 'final');
+          const matchingTeam = eventStageCandidates.find(candidate => candidate.isRelayTeam && String(candidate.relayScoreKey || '') === String(r.relayScoreKey || (r.relayTeamId ? `team:${r.relayTeamId}` : `class:${r.classId || ''}`)));
+          const relayMembers = matchingTeam && Array.isArray(matchingTeam.relayMembers)
+            ? matchingTeam.relayMembers : (Array.isArray(r.relayMembers) ? r.relayMembers : getRelayCertificateMembers(r));
+          const actualMembers = relayMembers.filter(m => (m.actualPlayed === true || m.relayActualPlayed === true || (!m.reserve && m.actualPlayed !== false && m.relayActualPlayed !== false)) && m.studentId);
+          actualMembers.forEach(member => {
+            const memberClass = String(member.classId || classId || '');
+            const memberName = String(member.name || '');
+            const memberStudent = studentsList.find(st => String(st.id || st.studentId || '') === String(member.studentId))
+              || studentsList.find(st => normClass(st.classId || st.class || st.className) === normClass(memberClass) && String(st.name || st.studentName || '').trim() === memberName.trim());
+            const memberSeat = memberStudent ? (memberStudent.seat ?? memberStudent.seatNo ?? memberStudent.seatNumber ?? memberStudent.seat_no ?? memberStudent.number ?? '') : '';
+            rows.push([systemConfig.academicYear || '', `${ev.grade || ''}年級`, ev.name || '', ev.category || '', rankText, memberClass, memberSeat, memberName, r.score ?? r.result ?? '', r.unit || ev.unit || '', '決賽']);
+          });
+        } else {
+          rows.push([systemConfig.academicYear || '', `${ev.grade || ''}年級`, ev.name || '', ev.category || '', rankText, classId, seat, winnerName, r.score ?? r.result ?? '', r.unit || ev.unit || '', '決賽']);
+        }
       });
       const csv = '\uFEFF' + rows.map(row => row.map(v => '"' + String(v ?? '').replace(/"/g, '""') + '"').join(',')).join('\r\n');
       const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
@@ -6703,7 +6773,7 @@
       const a = document.createElement('a'); a.href = url;
       a.download = `全校運動會獲獎學生名單_${new Date().toISOString().slice(0,10)}.csv`;
       document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
-      showToast(`已匯出 ${winners.length} 筆獲獎紀錄（Excel 可直接開啟 CSV）。`, 'success');
+      showToast(`已匯出 ${Math.max(0, rows.length - 1)} 筆個別獲獎紀錄（含接力實際上場選手及人工名次；Excel 可直接開啟 CSV）。`, 'success');
     }
 
     function executePosterPrint() {
