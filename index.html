@@ -2766,7 +2766,7 @@
           <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-3.5">
             <div class="flex items-center justify-between border-b pb-3">
               <div>
-                <span class="text-xs font-bold text-indigo-600">[${ev.grade}年級]</span>
+                <span class="text-xs font-bold text-indigo-600">[${ev.grade === 'all_school' ? '全年級' : ev.grade + '年級'}]</span>
                 <h3 class="font-black text-slate-900 text-base">${ev.name}</h3>
               </div>
               <div class="flex items-center gap-2">
@@ -3696,7 +3696,7 @@
       if (!eSel || !cSel) return;
       eSel.innerHTML = '<option value="all">全部項目</option>';
       eventsList.forEach(e => {
-        eSel.innerHTML += `<option value="${e.id}">[${e.grade}年] ${e.name} (${e.category})</option>`;
+        eSel.innerHTML += `<option value="${e.id}">[${e.grade === 'all_school' ? '全年級' : e.grade + '年'}] ${e.name} (${e.category})</option>`;
       });
       refreshRegFilterClassOptions();
     }
@@ -3708,7 +3708,7 @@
       const previousEvent = eSel.value;
       eSel.innerHTML = '<option value="all">全部項目</option>';
       eventsList.filter(e => g === 'all' || String(e.grade) === g || String(e.grade) === 'all_school').forEach(e => {
-        eSel.innerHTML += `<option value="${e.id}">[${e.grade}年] ${e.name} (${e.category})</option>`;
+        eSel.innerHTML += `<option value="${e.id}">[${e.grade === 'all_school' ? '全年級' : e.grade + '年'}] ${e.name} (${e.category})</option>`;
       });
       if ([...eSel.options].some(o => o.value === previousEvent)) eSel.value = previousEvent;
       refreshRegFilterClassOptions();
@@ -3828,7 +3828,7 @@
 
       const eventSel = document.getElementById('registrationEditEvent');
       const classSel = document.getElementById('registrationEditClass');
-      eventSel.innerHTML = eventsList.map(e => `<option value="${e.id}">[${e.grade}年] ${e.name} (${e.category})</option>`).join('');
+      eventSel.innerHTML = eventsList.map(e => `<option value="${e.id}">[${e.grade === 'all_school' ? '全年級' : e.grade + '年'}] ${e.name} (${e.category})</option>`).join('');
       const classes = Object.keys(classAccounts).sort((a,b) => String(a).localeCompare(String(b), 'zh-Hant', {numeric:true}));
       classSel.innerHTML = classes.map(c => `<option value="${c}">${c} 班</option>`).join('');
 
@@ -4065,7 +4065,7 @@
       if (!eSel) return;
       eSel.innerHTML = '';
       eventsList.forEach(e => {
-        eSel.innerHTML += `<option value="${e.id}">[${e.grade}年] ${e.name} (${e.category})</option>`;
+        eSel.innerHTML += `<option value="${e.id}">[${e.grade === 'all_school' ? '全年級' : e.grade + '年'}] ${e.name} (${e.category})</option>`;
       });
     }
 
@@ -4075,7 +4075,7 @@
       if (!eSel) return;
       eSel.innerHTML = '';
       eventsList.filter(e => g === 'all' || e.grade === g).forEach(e => {
-        eSel.innerHTML += `<option value="${e.id}">[${e.grade}年] ${e.name} (${e.category})</option>`;
+        eSel.innerHTML += `<option value="${e.id}">[${e.grade === 'all_school' ? '全年級' : e.grade + '年'}] ${e.name} (${e.category})</option>`;
       });
       renderScoreEntryTable();
     }
@@ -5463,7 +5463,7 @@
         const matchC = (c === 'all' || e.category === c);
         return matchG && matchC;
       }).forEach(e => {
-        eSel.innerHTML += `<option value="${e.id}">[${e.grade}年] ${e.name} (${e.category})</option>`;
+        eSel.innerHTML += `<option value="${e.id}">[${e.grade === 'all_school' ? '全年級' : e.grade + '年'}] ${e.name} (${e.category})</option>`;
       });
 
       renderCertBatchCandidateList();
@@ -5582,7 +5582,7 @@
                   <input type="checkbox" ${printed ? 'checked' : ''} onchange="setCertPrintedStatus('${r.id}', this.checked)" class="w-4 h-4 rounded text-emerald-600">
                   已列印
                 </label>
-                <span class="text-slate-500 font-medium text-xs min-w-0 whitespace-normal break-words leading-snug">[${ev.grade}年] ${ev.name} ${r.score ? '(' + r.score + ')' : ''}</span>
+                <span class="text-slate-500 font-medium text-xs min-w-0 whitespace-normal break-words leading-snug">[${ev.grade === 'all_school' ? '全年級' : ev.grade + '年'}] ${ev.name} ${r.score ? '(' + r.score + ')' : ''}</span>
               </div>
               ${r.isRelayTeam && Array.isArray(r.relayMembers) ? `<div class="w-full min-w-0 border-t border-slate-100 pt-2 grid grid-cols-1 gap-2"><div class="text-[11px] font-bold text-indigo-700">實際上場名單（同步成績試算勾選結果，列印時不需重選）</div>${r.relayMembers.slice().sort((a,b)=>Number(a.leg||999)-Number(b.leg||999)).map(m=>{const active=m.actualPlayed===true||m.relayActualPlayed===true;return `<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 min-w-0 rounded-lg px-2 py-2 ${active?'bg-emerald-50 text-emerald-800':'bg-slate-50 text-slate-400'} text-xs"><span class="block w-full sm:flex-1 min-w-0 whitespace-normal break-words leading-snug">${m.leg ? `第 ${escapeHtmlForPrint(String(m.leg))} 棒　` : ''}${escapeHtmlForPrint(String(m.name||''))}（${escapeHtmlForPrint(String(m.classId||r.classId||''))}班）${m.reserve ? '－候補' : '－正選'}</span><span class="inline-flex self-start sm:self-auto shrink-0 items-center gap-1.5 font-bold">${active?'✓ 已列入實際上場／獎狀':'未列入實際上場'}</span></div>`}).join('')}</div>` : ''}
             </div>
@@ -5736,7 +5736,7 @@
         const replaceTags = (value, result, event, serial) => String(value == null ? '' : value)
           .replace(/{班級}/g, safe(`${result.classId || ''} 班`))
           .replace(/{姓名}/g, safe(result.name || ''))
-          .replace(/{賽事}/g, safe(`[${event.grade || ''}年級] ${event.name || '賽事'}`))
+          .replace(/{賽事}/g, safe(`[${event.grade === 'all_school' ? '全年級' : (event.grade || '') + '年級'}] ${event.name || '賽事'}`))
           .replace(/{名次}/g, safe(getCertPrintRankLabel(result)))
           .replace(/{成績}/g, safe(result.hideCertificateScore ? '' : (result.score !== undefined && result.score !== null && result.score !== '' ? `${result.score}${getCertificateScoreUnit(event) ? ' ' + getCertificateScoreUnit(event) : ''}` : '表現優異')))
           .replace(/{字號}/g, safe(serial))
@@ -6092,7 +6092,7 @@
         const matchC = (c === 'all' || e.category === c);
         return matchG && matchC;
       }).forEach(e => {
-        eSel.innerHTML += `<option value="${e.id}">[${e.grade}年] ${e.name} (${e.category})</option>`;
+        eSel.innerHTML += `<option value="${e.id}">[${e.grade === 'all_school' ? '全年級' : e.grade + '年'}] ${e.name} (${e.category})</option>`;
       });
       updateChecklistGroupOptions();
       renderRelayChecklistSettings();
@@ -6745,7 +6745,7 @@
         const matchC = (c === 'all' || e.category === c);
         return matchG && matchC;
       }).forEach(e => {
-        eSel.innerHTML += `<option value="${e.id}">[${e.grade}年] ${e.name} (${e.category})</option>`;
+        eSel.innerHTML += `<option value="${e.id}">[${e.grade === 'all_school' ? '全年級' : e.grade + '年'}] ${e.name} (${e.category})</option>`;
       });
     }
 
