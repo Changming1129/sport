@@ -4145,9 +4145,39 @@
     function getScoreCandidates(eventId, targetEvent, stage) {
       const regs = (athleteRegistrations || []).filter(r => String(r.eventId) === String(eventId));
       if (!targetEvent || targetEvent.category !== '接力賽') return regs;
+
+      // 決賽接力隊伍必須沿用預賽晉級時的「隊伍識別」，不能只用 classId 分組。
+      // 體育班同一班可能有 914A、914B 等多支隊伍；只依 classId 分組會把隊名合併成 914。
+      if (String(stage) === 'final') {
+        const promotedRelayRows = (eventResults || []).filter(r =>
+          String(r.eventId) === String(eventId) && r.stage === 'final' &&
+          r.isRelayTeam && (r.relayTeamId || r.relayScoreKey)
+        );
+        if (promotedRelayRows.length) {
+          return promotedRelayRows.map(row => ({
+            ...row,
+            studentId: String(row.studentId || ('RELAY_' + encodeURIComponent(row.relayScoreKey || row.relayTeamId))),
+            relayScoreKey: row.relayScoreKey || (row.relayTeamId ? `team:${row.relayTeamId}` : ''),
+            relayMembers: Array.isArray(row.relayMembers) ? row.relayMembers : [],
+            relayTeamName: row.relayTeamName || row.name || `${row.classId || ''}班接力隊`,
+            name: row.relayTeamName || row.name || `${row.classId || ''}班接力隊`,
+            group: Number(row.group || row.finalGroup || 1),
+            lane: Number(row.finalLane || row.lane || 1),
+            isRelayTeam: true,
+            isSportsTeam: !!row.isSportsClass
+          }));
+        }
+      }
+
       const buckets = new Map();
       regs.forEach(r => {
-        const custom = !!(r.relayTeamId && String(r.relayTeamStage || '') === String(stage));
+        // 自訂體育班隊伍在預賽建立後，決賽仍須沿用同一組隊伍 ID。
+        // relayTeamStage 記錄的是「隊伍建立階段」，不是「此隊伍可參加的成績階段」；
+        // 決賽若仍要求 relayTeamStage === 'final'，914A、914B 會被錯誤合併回 class:914。
+        const custom = !!(r.relayTeamId && (
+          String(r.relayTeamStage || '') === String(stage) ||
+          String(stage) === 'final'
+        ));
         const key = custom ? `team:${r.relayTeamId}` : `class:${String(r.classId || '')}`;
         if (!buckets.has(key)) buckets.set(key, []);
         buckets.get(key).push(r);
@@ -4162,6 +4192,7 @@
           studentId: `RELAY_${encodeURIComponent(key)}`,
           relayScoreKey: key,
           relayTeamId: custom ? first.relayTeamId : '',
+          relayTeamStage: custom ? (first.relayTeamStage || 'prelim') : '',
           relayTeamName: teamName,
           relayMembers: members.map(m => { const reserve=!!(m.isReserve || m.relayReserve); const hasActual=Object.prototype.hasOwnProperty.call(m,'relayActualPlayed'); return {studentId:m.studentId,classId:m.classId,name:m.name,leg:m.relayLeg || m.leg || '',reserve,actualPlayed:hasActual ? !!m.relayActualPlayed : !reserve}; }),
           relayMemberNames: memberNames.join('、'),
@@ -4472,7 +4503,7 @@
           ...previousStageRow,
           id: previousStageRow.id || ('RES_' + Math.random().toString(36).substr(2, 9)), eventId, stage,
           classId: item.cand.classId, studentId: item.cand.studentId, name: item.cand.name,
-          ...(item.cand.isRelayTeam ? { isRelayTeam:true, relayTeamId:item.cand.relayTeamId || '', relayTeamName:item.cand.relayTeamName || item.cand.name, relayScoreKey:item.cand.relayScoreKey, relayMembers:item.cand.relayMembers || [] } : {}),
+          ...(item.cand.isRelayTeam ? { isRelayTeam:true, relayTeamId:item.cand.relayTeamId || '', relayTeamStage:item.cand.relayTeamStage || 'prelim', relayTeamName:item.cand.relayTeamName || item.cand.name, relayScoreKey:item.cand.relayScoreKey, relayMembers:item.cand.relayMembers || [] } : {}),
           isSportsClass: item.isSports, group: item.cand.group || 1, lane: item.cand.lane || 1,
           finalLane: stage === 'final' ? (Number(previousStageRow.finalLane || previousStageRow.lane || item.cand.lane) || 1) : previousStageRow.finalLane,
           finalColor: previousStageRow.finalColor || (stage === 'final' ? getEventLaneColor(targetEvent, previousStageRow.finalLane || previousStageRow.lane || item.cand.lane || 1) : undefined),
@@ -4539,6 +4570,14 @@
             studentId: q.studentId,
             name: q.name,
             isSportsClass: q.isSportsClass,
+            ...(q.isRelayTeam ? {
+              isRelayTeam: true,
+              relayTeamId: q.relayTeamId || '',
+              relayTeamStage: q.relayTeamStage || 'prelim',
+              relayTeamName: q.relayTeamName || q.name,
+              relayScoreKey: q.relayScoreKey || (q.relayTeamId ? `team:${q.relayTeamId}` : ''),
+              relayMembers: Array.isArray(q.relayMembers) ? q.relayMembers.map(m => ({...m})) : []
+            } : {}),
             group: 1,
             lane: idx + 1,
             finalLane: idx + 1,
